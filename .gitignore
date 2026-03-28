@@ -1,0 +1,5 @@
+node_modules/
+.env
+*.pem
+*.json.key
+gcp-service-account.json

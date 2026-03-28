@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Multi-Cloud Dashboard — Unified management for AWS, Azure, and GCP resources. Monitor compute instances, storage, networks, and costs in one place.">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>CloudUnify — Multi-Cloud Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ═══════ Sidebar Navigation ═══════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo" id="sidebar-logo" title="CloudUnify">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="nav-tooltip">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="compute" id="nav-compute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="15" x2="22" y2="15"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="15" x2="4" y2="15"/></svg>
+          <span class="nav-tooltip">Compute</span>
+        </button>
+        <button class="nav-item" data-view="storage" id="nav-storage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span class="nav-tooltip">Storage</span>
+        </button>
+        <button class="nav-item" data-view="network" id="nav-network">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="nav-tooltip">Network</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-view="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-tooltip">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ═══════ Main Content ═══════ -->
+    <main class="main-content">
+
+      <!-- ─── Top Bar ─── -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <div class="provider-tabs" id="provider-tabs">
+            <button class="provider-tab active" data-provider="all" id="tab-all">All Clouds</button>
+            <button class="provider-tab" data-provider="aws" id="tab-aws">
+              <span class="provider-dot aws"></span>AWS
+            </button>
+            <button class="provider-tab" data-provider="azure" id="tab-azure">
+              <span class="provider-dot azure"></span>Azure
+            </button>
+            <button class="provider-tab" data-provider="gcp" id="tab-gcp">
+              <span class="provider-dot gcp"></span>GCP
+            </button>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="connection-status" id="connection-status"></div>
+          <div class="search-container">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="search-input" placeholder="Search resources…" autocomplete="off">
+          </div>
+          <button class="notification-btn" id="notification-btn" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notification-badge">3</span>
+          </button>
+          <div class="user-avatar" id="user-avatar" title="Admin User">CU</div>
+        </div>
+      </header>
+
+      <!-- ─── Content Area ─── -->
+      <div class="content-area" id="content-area">
+
+        <!-- ════════════════════════════════ -->
+        <!-- DASHBOARD VIEW                  -->
+        <!-- ════════════════════════════════ -->
+        <section class="view active" id="view-dashboard">
+
+          <!-- Summary Cards -->
+          <div class="summary-cards">
+            <div class="summary-card" id="summary-total-instances">
+              <div class="card-header">
+                <div class="card-icon accent">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                </div>
+                <span class="card-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  +12%
+                </span>
+              </div>
+              <div class="card-value counter" id="card-total-instances">0</div>
+              <div class="card-label">Total Instances</div>
+            </div>
+
+            <div class="summary-card" id="summary-running">
+              <div class="card-header">
+                <div class="card-icon success">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <span class="card-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  +8%
+                </span>
+              </div>
+              <div class="card-value counter" id="card-running-instances">0</div>
+              <div class="card-label">Running Instances</div>
+            </div>
+
+            <div class="summary-card" id="summary-storage">
+              <div class="card-header">
+                <div class="card-icon info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <span class="card-trend up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  +5%
+                </span>
+              </div>
+              <div class="card-value counter" id="card-storage-buckets">0</div>
+              <div class="card-label">Storage Buckets</div>
+            </div>
+
+            <div class="summary-card" id="summary-cost">
+              <div class="card-header">
+                <div class="card-icon warning">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <span class="card-trend down">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                  -3%
+                </span>
+              </div>
+              <div class="card-value counter" id="card-total-cost">$0</div>
+              <div class="card-label">Est. Monthly Cost</div>
+            </div>
+          </div>
+
+          <!-- Dashboard Grid: Chart + Activity -->
+          <div class="dashboard-grid">
+            <div>
+              <!-- Distribution Chart -->
+              <div class="chart-panel" style="margin-bottom: var(--space-lg);">
+                <div class="chart-title">Resource Distribution by Provider</div>
+                <div class="bar-chart" id="distribution-chart"></div>
+              </div>
+
+              <!-- Recent Resources -->
+              <div class="section-header">
+                <h2 class="section-title">Recent Resources</h2>
+                <div class="section-actions">
+                  <button class="btn-secondary" id="btn-export-dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                  </button>
+                </div>
+              </div>
+              <div class="table-container">
+                <table class="resource-table" id="recent-resources-table">
+                  <thead>
+                    <tr>
+                      <th>Resource</th>
+                      <th>Provider</th>
+                      <th>Type</th>
+                      <th>Region</th>
+                      <th>Status</th>
+                      <th>Cost</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-resources-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="chart-panel">
+              <div class="chart-title">Recent Activity</div>
+              <div class="activity-feed" id="activity-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════ -->
+        <!-- COMPUTE VIEW                    -->
+        <!-- ════════════════════════════════ -->
+        <section class="view" id="view-compute">
+          <div class="section-header">
+            <h2 class="section-title">Compute Instances</h2>
+            <div class="section-actions">
+              <button class="btn-secondary" id="btn-filter-compute">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Filter
+              </button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="resource-table" id="compute-table">
+              <thead>
+                <tr>
+                  <th>Instance <span class="sort-icon">↕</span></th>
+                  <th>Provider <span class="sort-icon">↕</span></th>
+                  <th>Type <span class="sort-icon">↕</span></th>
+                  <th>Region <span class="sort-icon">↕</span></th>
+                  <th>IP Address</th>
+                  <th>Status <span class="sort-icon">↕</span></th>
+                  <th>Cost <span class="sort-icon">↕</span></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="compute-table-body"></tbody>
+            </table>
+            <div class="table-footer">
+              <span class="table-info" id="compute-table-info">Showing 0 instances</span>
+              <div class="pagination" id="compute-pagination"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════ -->
+        <!-- STORAGE VIEW                    -->
+        <!-- ════════════════════════════════ -->
+        <section class="view" id="view-storage">
+          <div class="section-header">
+            <h2 class="section-title">Storage Services</h2>
+            <div class="section-actions">
+              <button class="btn-secondary" id="btn-filter-storage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Filter
+              </button>
+            </div>
+          </div>
+          <div class="storage-grid" id="storage-grid"></div>
+        </section>
+
+        <!-- ════════════════════════════════ -->
+        <!-- NETWORK VIEW                    -->
+        <!-- ════════════════════════════════ -->
+        <section class="view" id="view-network">
+          <div class="section-header">
+            <h2 class="section-title">Networks &amp; VPCs</h2>
+
+          </div>
+          <div class="network-grid" id="network-grid"></div>
+        </section>
+
+        <!-- ════════════════════════════════ -->
+        <!-- SETTINGS VIEW                   -->
+        <!-- ════════════════════════════════ -->
+        <section class="view" id="view-settings">
+
+          <!-- Cloud Provider Credentials -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Cloud Provider Credentials</h3>
+            <p class="settings-section-desc">Connect your cloud accounts to see live resource data. Credentials are stored locally and never sent to external services.</p>
+
+            <!-- AWS Credentials -->
+            <div class="credential-card" id="cred-card-aws">
+              <div class="credential-card-header" onclick="toggleCredentialCard('aws')">
+                <div class="credential-provider">
+                  <span class="provider-dot aws"></span>
+                  <h4>Amazon Web Services (AWS)</h4>
+                  <span class="cred-status" id="cred-status-aws">Not Connected</span>
+                </div>
+                <svg class="cred-chevron" id="cred-chevron-aws" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="credential-card-body" id="cred-body-aws" style="display:none;">
+                <div class="cred-field">
+                  <label for="input-aws-key">Access Key ID</label>
+                  <input type="text" id="input-aws-key" placeholder="AKIA..." autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-field">
+                  <label for="input-aws-secret">Secret Access Key</label>
+                  <input type="password" id="input-aws-secret" placeholder="Your secret access key" autocomplete="off">
+                </div>
+                <div class="cred-field">
+                  <label for="input-aws-region">Region</label>
+                  <select id="input-aws-region">
+                    <option value="us-east-1">US East (N. Virginia)</option>
+                    <option value="us-east-2">US East (Ohio)</option>
+                    <option value="us-west-1">US West (N. California)</option>
+                    <option value="us-west-2">US West (Oregon)</option>
+                    <option value="eu-west-1">EU (Ireland)</option>
+                    <option value="eu-west-2">EU (London)</option>
+                    <option value="eu-central-1">EU (Frankfurt)</option>
+                    <option value="ap-south-1">Asia Pacific (Mumbai)</option>
+                    <option value="ap-southeast-1">Asia Pacific (Singapore)</option>
+                    <option value="ap-southeast-2">Asia Pacific (Sydney)</option>
+                    <option value="ap-northeast-1">Asia Pacific (Tokyo)</option>
+                    <option value="ca-central-1">Canada (Central)</option>
+                    <option value="sa-east-1">South America (São Paulo)</option>
+                  </select>
+                </div>
+                <div class="cred-hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Use an IAM user with <strong>ReadOnlyAccess</strong> policy. This dashboard only reads data — it never creates, modifies, or deletes resources.
+                </div>
+                <div class="cred-actions">
+                  <button class="btn-secondary" id="btn-test-aws" onclick="testConnection('aws')">Test Connection</button>
+                  <button class="btn-primary" id="btn-save-aws" onclick="saveCredentials('aws')">Save & Connect</button>
+                </div>
+                <div class="cred-message" id="cred-msg-aws"></div>
+              </div>
+            </div>
+
+            <!-- Azure Credentials -->
+            <div class="credential-card" id="cred-card-azure">
+              <div class="credential-card-header" onclick="toggleCredentialCard('azure')">
+                <div class="credential-provider">
+                  <span class="provider-dot azure"></span>
+                  <h4>Microsoft Azure</h4>
+                  <span class="cred-status" id="cred-status-azure">Not Connected</span>
+                </div>
+                <svg class="cred-chevron" id="cred-chevron-azure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="credential-card-body" id="cred-body-azure" style="display:none;">
+                <div class="cred-field">
+                  <label for="input-azure-tenant">Tenant ID</label>
+                  <input type="text" id="input-azure-tenant" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-field">
+                  <label for="input-azure-client">Client ID (App ID)</label>
+                  <input type="text" id="input-azure-client" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-field">
+                  <label for="input-azure-secret">Client Secret</label>
+                  <input type="password" id="input-azure-secret" placeholder="Your client secret" autocomplete="off">
+                </div>
+                <div class="cred-field">
+                  <label for="input-azure-sub">Subscription ID</label>
+                  <input type="text" id="input-azure-sub" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Create a Service Principal with <strong>Reader</strong> role:<br>
+                  <code>az ad sp create-for-rbac --name "CloudUnify" --role Reader</code>
+                </div>
+                <div class="cred-actions">
+                  <button class="btn-secondary" id="btn-test-azure" onclick="testConnection('azure')">Test Connection</button>
+                  <button class="btn-primary" id="btn-save-azure" onclick="saveCredentials('azure')">Save & Connect</button>
+                </div>
+                <div class="cred-message" id="cred-msg-azure"></div>
+              </div>
+            </div>
+
+            <!-- GCP Credentials -->
+            <div class="credential-card" id="cred-card-gcp">
+              <div class="credential-card-header" onclick="toggleCredentialCard('gcp')">
+                <div class="credential-provider">
+                  <span class="provider-dot gcp"></span>
+                  <h4>Google Cloud Platform (GCP)</h4>
+                  <span class="cred-status" id="cred-status-gcp">Not Connected</span>
+                </div>
+                <svg class="cred-chevron" id="cred-chevron-gcp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div class="credential-card-body" id="cred-body-gcp" style="display:none;">
+                <div class="cred-field">
+                  <label for="input-gcp-project">Project ID</label>
+                  <input type="text" id="input-gcp-project" placeholder="my-project-123456" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-field">
+                  <label for="input-gcp-keyfile">Service Account Key (JSON file path)</label>
+                  <input type="text" id="input-gcp-keyfile" placeholder="./gcp-service-account.json" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="cred-hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Create a Service Account with <strong>Viewer</strong> role, download the JSON key file, and place it in the project directory.
+                </div>
+                <div class="cred-actions">
+                  <button class="btn-secondary" id="btn-test-gcp" onclick="testConnection('gcp')">Test Connection</button>
+                  <button class="btn-primary" id="btn-save-gcp" onclick="saveCredentials('gcp')">Save & Connect</button>
+                </div>
+                <div class="cred-message" id="cred-msg-gcp"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- General Settings -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">General</h3>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Auto-Refresh</h4>
+                <p>Automatically refresh resource data at regular intervals</p>
+              </div>
+              <button class="toggle active" id="toggle-auto-refresh"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Refresh Interval</h4>
+                <p>How often to refresh resource data</p>
+              </div>
+              <select class="select-dropdown" id="select-refresh-interval">
+                <option value="30">30 seconds</option>
+                <option value="60" selected>1 minute</option>
+                <option value="300">5 minutes</option>
+                <option value="600">10 minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <div class="settings-section">
+            <h3 class="settings-section-title">Notifications</h3>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Cost Alerts</h4>
+                <p>Receive alerts when spending exceeds thresholds</p>
+              </div>
+              <button class="toggle active" id="toggle-cost-alerts"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Instance Status Changes</h4>
+                <p>Get notified when instances start, stop, or terminate</p>
+              </div>
+              <button class="toggle active" id="toggle-status-alerts"></button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>Storage Capacity Warnings</h4>
+                <p>Alert when storage buckets are nearing capacity</p>
+              </div>
+              <button class="toggle" id="toggle-storage-alerts"></button>
+            </div>
+          </div>
+
+        </section>
+
+      </div><!-- /content-area -->
+    </main>
+  </div><!-- /app-layout -->
+
+  <script src="app.js"></script>
+</body>
+</html>
