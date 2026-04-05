@@ -2,7 +2,7 @@
    CloudUnify — Azure Provider (VMs, Storage, VNets)
    =================================================== */
 
-const { config, isProviderConfigured } = require('../config');
+const { getUserProviderConfig, isUserProviderConfigured } = require('../config');
 
 // Lazy-load SDK clients
 let ClientSecretCredential;
@@ -25,23 +25,24 @@ function loadSDK() {
   }
 }
 
-function getCredential() {
+function getCredential(creds) {
   loadSDK();
   return new ClientSecretCredential(
-    config.azure.tenantId,
-    config.azure.clientId,
-    config.azure.clientSecret,
+    creds.tenantId,
+    creds.clientId,
+    creds.clientSecret,
   );
 }
 
 // ─── Compute Instances ──────────────────────────────
 
-async function getComputeInstances() {
-  if (!isProviderConfigured('azure')) return [];
+async function getComputeInstances(userId) {
+  if (!isUserProviderConfigured(userId, 'azure')) return [];
 
+  const creds = getUserProviderConfig(userId, 'azure');
   loadSDK();
-  const credential = getCredential();
-  const computeClient = new ComputeManagementClient(credential, config.azure.subscriptionId);
+  const credential = getCredential(creds);
+  const computeClient = new ComputeManagementClient(credential, creds.subscriptionId);
 
   const instances = [];
   for await (const vm of computeClient.virtualMachines.listAll()) {
@@ -88,12 +89,13 @@ async function getComputeInstances() {
 
 // ─── Storage Accounts ───────────────────────────────
 
-async function getStorageBuckets() {
-  if (!isProviderConfigured('azure')) return [];
+async function getStorageBuckets(userId) {
+  if (!isUserProviderConfigured(userId, 'azure')) return [];
 
+  const creds = getUserProviderConfig(userId, 'azure');
   loadSDK();
-  const credential = getCredential();
-  const storageClient = new StorageManagementClient(credential, config.azure.subscriptionId);
+  const credential = getCredential(creds);
+  const storageClient = new StorageManagementClient(credential, creds.subscriptionId);
 
   const accounts = [];
   for await (const account of storageClient.storageAccounts.list()) {
@@ -118,12 +120,13 @@ async function getStorageBuckets() {
 
 // ─── Networks (VNets) ───────────────────────────────
 
-async function getNetworks() {
-  if (!isProviderConfigured('azure')) return [];
+async function getNetworks(userId) {
+  if (!isUserProviderConfigured(userId, 'azure')) return [];
 
+  const creds = getUserProviderConfig(userId, 'azure');
   loadSDK();
-  const credential = getCredential();
-  const networkClient = new NetworkManagementClient(credential, config.azure.subscriptionId);
+  const credential = getCredential(creds);
+  const networkClient = new NetworkManagementClient(credential, creds.subscriptionId);
 
   const vnets = [];
   for await (const vnet of networkClient.virtualNetworks.listAll()) {

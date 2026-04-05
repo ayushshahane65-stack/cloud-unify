@@ -2,7 +2,7 @@
    CloudUnify — GCP Provider (GCE, GCS, VPC)
    =================================================== */
 
-const { config, isProviderConfigured } = require('../config');
+const { getUserProviderConfig, isUserProviderConfigured } = require('../config');
 
 // Lazy-load SDK clients
 let InstancesClient;
@@ -29,20 +29,21 @@ function loadStorageSDK() {
 
 // ─── Compute Instances ──────────────────────────────
 
-async function getComputeInstances() {
-  if (!isProviderConfigured('gcp')) return [];
+async function getComputeInstances(userId) {
+  if (!isUserProviderConfigured(userId, 'gcp')) return [];
 
+  const creds = getUserProviderConfig(userId, 'gcp');
   loadComputeSDK();
   const client = new InstancesClient({
-    projectId: config.gcp.projectId,
-    keyFilename: config.gcp.credentialsPath,
+    projectId: creds.projectId,
+    keyFilename: creds.credentialsPath,
   });
 
   const instances = [];
 
   // aggregatedList returns instances across all zones
   const aggList = client.aggregatedListAsync({
-    project: config.gcp.projectId,
+    project: creds.projectId,
   });
 
   for await (const [zone, scopedList] of aggList) {
@@ -91,13 +92,14 @@ async function getComputeInstances() {
 
 // ─── Storage Buckets ────────────────────────────────
 
-async function getStorageBuckets() {
-  if (!isProviderConfigured('gcp')) return [];
+async function getStorageBuckets(userId) {
+  if (!isUserProviderConfigured(userId, 'gcp')) return [];
 
+  const creds = getUserProviderConfig(userId, 'gcp');
   loadStorageSDK();
   const storage = new Storage({
-    projectId: config.gcp.projectId,
-    keyFilename: config.gcp.credentialsPath,
+    projectId: creds.projectId,
+    keyFilename: creds.credentialsPath,
   });
 
   const [buckets] = await storage.getBuckets();
@@ -119,34 +121,35 @@ async function getStorageBuckets() {
 
 // ─── Networks (VPCs) ────────────────────────────────
 
-async function getNetworks() {
-  if (!isProviderConfigured('gcp')) return [];
+async function getNetworks(userId) {
+  if (!isUserProviderConfigured(userId, 'gcp')) return [];
 
+  const creds = getUserProviderConfig(userId, 'gcp');
   loadComputeSDK();
   const networksClient = new NetworksClient({
-    projectId: config.gcp.projectId,
-    keyFilename: config.gcp.credentialsPath,
+    projectId: creds.projectId,
+    keyFilename: creds.credentialsPath,
   });
 
   const subnetsClient = new SubnetworksClient({
-    projectId: config.gcp.projectId,
-    keyFilename: config.gcp.credentialsPath,
+    projectId: creds.projectId,
+    keyFilename: creds.credentialsPath,
   });
 
   const firewallsClient = new FirewallsClient({
-    projectId: config.gcp.projectId,
-    keyFilename: config.gcp.credentialsPath,
+    projectId: creds.projectId,
+    keyFilename: creds.credentialsPath,
   });
 
   // Get all networks
   const [networksResp] = await networksClient.list({
-    project: config.gcp.projectId,
+    project: creds.projectId,
   });
 
   // Get all subnets (aggregated across regions)
   const allSubnets = [];
   const subnetAgg = subnetsClient.aggregatedListAsync({
-    project: config.gcp.projectId,
+    project: creds.projectId,
   });
   for await (const [, scopedList] of subnetAgg) {
     if (scopedList.subnetworks) {
@@ -156,7 +159,7 @@ async function getNetworks() {
 
   // Get all firewall rules
   const [firewalls] = await firewallsClient.list({
-    project: config.gcp.projectId,
+    project: creds.projectId,
   });
 
   return (networksResp || []).map(network => {

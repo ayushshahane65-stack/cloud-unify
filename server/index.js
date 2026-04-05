@@ -132,19 +132,21 @@ app.post('/api/credentials/test', asyncHandler(async (req, res) => {
     // temporarily set them. In production, you'd pass creds directly.
     switch (provider) {
       case 'aws': {
-        // Test with user's credentials
-        resourceType = 'AWS resources';
-        resourceCount = 0;
+        const instances = await aws.getComputeInstances(req.user.id);
+        resourceType = 'AWS EC2 instances';
+        resourceCount = instances.length;
         break;
       }
       case 'azure': {
-        resourceType = 'Azure resources';
-        resourceCount = 0;
+        const instances = await azure.getComputeInstances(req.user.id);
+        resourceType = 'Azure VMs';
+        resourceCount = instances.length;
         break;
       }
       case 'gcp': {
-        resourceType = 'GCP resources';
-        resourceCount = 0;
+        const instances = await gcp.getComputeInstances(req.user.id);
+        resourceType = 'GCP GCE instances';
+        resourceCount = instances.length;
         break;
       }
       default:
@@ -173,16 +175,16 @@ app.get('/api/compute', asyncHandler(async (req, res) => {
   const results = [];
 
   const fetchers = {
-    aws: aws.getComputeInstances,
-    azure: azure.getComputeInstances,
-    gcp: gcp.getComputeInstances,
+    aws: () => aws.getComputeInstances(req.user.id),
+    azure: () => azure.getComputeInstances(req.user.id),
+    gcp: () => gcp.getComputeInstances(req.user.id),
   };
 
   if (provider === 'all') {
     const [awsData, azureData, gcpData] = await Promise.allSettled([
-      aws.getComputeInstances(),
-      azure.getComputeInstances(),
-      gcp.getComputeInstances(),
+      aws.getComputeInstances(req.user.id),
+      azure.getComputeInstances(req.user.id),
+      gcp.getComputeInstances(req.user.id),
     ]);
 
     const errors = [];
@@ -214,16 +216,16 @@ app.get('/api/storage', asyncHandler(async (req, res) => {
   const results = [];
 
   const fetchers = {
-    aws: aws.getStorageBuckets,
-    azure: azure.getStorageBuckets,
-    gcp: gcp.getStorageBuckets,
+    aws: () => aws.getStorageBuckets(req.user.id),
+    azure: () => azure.getStorageBuckets(req.user.id),
+    gcp: () => gcp.getStorageBuckets(req.user.id),
   };
 
   if (provider === 'all') {
     const [awsData, azureData, gcpData] = await Promise.allSettled([
-      aws.getStorageBuckets(),
-      azure.getStorageBuckets(),
-      gcp.getStorageBuckets(),
+      aws.getStorageBuckets(req.user.id),
+      azure.getStorageBuckets(req.user.id),
+      gcp.getStorageBuckets(req.user.id),
     ]);
 
     const errors = [];
@@ -255,16 +257,16 @@ app.get('/api/network', asyncHandler(async (req, res) => {
   const results = [];
 
   const fetchers = {
-    aws: aws.getNetworks,
-    azure: azure.getNetworks,
-    gcp: gcp.getNetworks,
+    aws: () => aws.getNetworks(req.user.id),
+    azure: () => azure.getNetworks(req.user.id),
+    gcp: () => gcp.getNetworks(req.user.id),
   };
 
   if (provider === 'all') {
     const [awsData, azureData, gcpData] = await Promise.allSettled([
-      aws.getNetworks(),
-      azure.getNetworks(),
-      gcp.getNetworks(),
+      aws.getNetworks(req.user.id),
+      azure.getNetworks(req.user.id),
+      gcp.getNetworks(req.user.id),
     ]);
 
     const errors = [];
@@ -295,9 +297,9 @@ app.get('/api/summary', asyncHandler(async (req, res) => {
   const [computeResult, storageResult, networkResult] = await Promise.allSettled([
     (async () => {
       const [a, az, g] = await Promise.allSettled([
-        aws.getComputeInstances(),
-        azure.getComputeInstances(),
-        gcp.getComputeInstances(),
+        aws.getComputeInstances(req.user.id),
+        azure.getComputeInstances(req.user.id),
+        gcp.getComputeInstances(req.user.id),
       ]);
       return [
         ...(a.status === 'fulfilled' ? a.value : []),
@@ -307,9 +309,9 @@ app.get('/api/summary', asyncHandler(async (req, res) => {
     })(),
     (async () => {
       const [a, az, g] = await Promise.allSettled([
-        aws.getStorageBuckets(),
-        azure.getStorageBuckets(),
-        gcp.getStorageBuckets(),
+        aws.getStorageBuckets(req.user.id),
+        azure.getStorageBuckets(req.user.id),
+        gcp.getStorageBuckets(req.user.id),
       ]);
       return [
         ...(a.status === 'fulfilled' ? a.value : []),
@@ -319,9 +321,9 @@ app.get('/api/summary', asyncHandler(async (req, res) => {
     })(),
     (async () => {
       const [a, az, g] = await Promise.allSettled([
-        aws.getNetworks(),
-        azure.getNetworks(),
-        gcp.getNetworks(),
+        aws.getNetworks(req.user.id),
+        azure.getNetworks(req.user.id),
+        gcp.getNetworks(req.user.id),
       ]);
       return [
         ...(a.status === 'fulfilled' ? a.value : []),

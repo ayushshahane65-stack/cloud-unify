@@ -3,6 +3,34 @@
    Full-stack version: fetches from /api with mock fallback
    =================================================== */
 
+// ─── Auth Check ──────────────────────────────────────
+// Redirect to login if not authenticated
+
+(function checkAuth() {
+  const token = localStorage.getItem('cu_token');
+  if (!token) {
+    window.location.href = 'login.html';
+    return;
+  }
+})();
+
+/**
+ * Get the stored JWT token.
+ */
+function getAuthToken() {
+  return localStorage.getItem('cu_token') || '';
+}
+
+/**
+ * Get auth headers for API requests.
+ */
+function getAuthHeaders() {
+  return {
+    'Authorization': `Bearer ${getAuthToken()}`,
+    'Content-Type': 'application/json',
+  };
+}
+
 // ─── Simulated Fallback Data ─────────────────────────
 // Used when no cloud providers are configured or API is unavailable
 
@@ -121,7 +149,17 @@ const state = {
  */
 async function fetchAPI(endpoint) {
   try {
-    const resp = await fetch(`/api/${endpoint}`);
+    const API_BASE = '';
+    const resp = await fetch(`${API_BASE}/api/${endpoint}`, {
+      headers: { 'Authorization': `Bearer ${getAuthToken()}` },
+    });
+    if (resp.status === 401) {
+      // Token expired or invalid — redirect to login
+      localStorage.removeItem('cu_token');
+      localStorage.removeItem('cu_user');
+      window.location.href = 'login.html';
+      return null;
+    }
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({}));
       console.warn(`API ${endpoint}:`, err.message || resp.statusText);
@@ -233,12 +271,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   initSearch();
   initToggles();
 
+  // Load user profile
+  await loadUserProfile();
+
   // Check backend connectivity
   await checkBackendStatus();
   renderConnectionStatus();
 
   // Initial render
   renderCurrentView();
+
+  // Close user dropdown when clicking elsewhere
+  document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('user-menu-wrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+      const dropdown = document.getElementById('user-dropdown');
+      if (dropdown) dropdown.classList.remove('open');
+    }
+  });
 });
 
 // ─── Navigation ──────────────────────────────────────
@@ -778,7 +828,7 @@ async function saveCredentials(provider) {
   try {
     const resp = await fetch('/api/credentials', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ provider, credentials }),
     });
     const result = await resp.json();
@@ -804,6 +854,10 @@ async function saveCredentials(provider) {
 }
 
 /**
+ * Test and save credentials with auth headers.
+ */
+
+/**
  * Test connection to a cloud provider.
  */
 async function testConnection(provider) {
@@ -813,7 +867,7 @@ async function testConnection(provider) {
   try {
     const resp = await fetch('/api/credentials/test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ provider }),
     });
     const result = await resp.json();
@@ -864,4 +918,83 @@ function showCredMessage(el, type, text) {
   } else {
     el.textContent = text;
   }
+}
+
+// ─── User Profile & Auth Management ─────────────────
+
+/**
+ * Load the user's profile and update the UI.
+ */
+async function loadUserProfile() {
+  const cached = localStorage.getItem('cu_user');
+  if (cached) {
+    try {
+      const user = JSON.parse(cached);
+      updateUserUI(user);
+    } catch {}
+  }
+
+  // Verify token and get fresh data
+  try {
+    const resp = await fetch('/api/auth/me', {
+      headers: { 'Authorization': `Bearer ${getAuthToken()}` },
+    });
+
+    if (resp.status === 401) {
+      localStorage.removeItem('cu_token');
+      localStorage.removeItem('cu_user');
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const data = await resp.json();
+    if (data.success && data.user) {
+      localStorage.setItem('cu_user', JSON.stringify(data.user));
+      updateUserUI(data.user);
+    }
+  } catch (err) {
+    console.warn('Failed to load user profile:', err.message);
+  }
+}
+
+/**
+ * Update UI elements with user info.
+ */
+function updateUserUI(user) {
+  if (!user) return;
+
+  // Avatar initials
+  const avatar = document.getElementById('user-avatar');
+  if (avatar) {
+    const initials = user.name
+      ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+      : 'U';
+    avatar.textContent = initials;
+    avatar.title = user.name || 'User';
+  }
+
+  // Dropdown info
+  const nameEl = document.getElementById('dropdown-name');
+  const emailEl = document.getElementById('dropdown-email');
+  if (nameEl) nameEl.textContent = user.name || 'User';
+  if (emailEl) emailEl.textContent = user.email || '';
+}
+
+/**
+ * Toggle the user dropdown menu.
+ */
+function toggleUserMenu() {
+  const dropdown = document.getElementById('user-dropdown');
+  if (dropdown) {
+    dropdown.classList.toggle('open');
+  }
+}
+
+/**
+ * Log out the current user.
+ */
+function handleLogout() {
+  localStorage.removeItem('cu_token');
+  localStorage.removeItem('cu_user');
+  window.location.href = 'login.html';
 }

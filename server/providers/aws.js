@@ -2,7 +2,7 @@
    CloudUnify — AWS Provider (EC2, S3, VPC)
    =================================================== */
 
-const { config, isProviderConfigured } = require('../config');
+const { getUserProviderConfig, isUserProviderConfigured } = require('../config');
 
 // Lazy-load SDK clients to avoid import errors if not installed
 let EC2Client, DescribeInstancesCommand, DescribeVpcsCommand, DescribeSubnetsCommand, DescribeSecurityGroupsCommand;
@@ -25,34 +25,35 @@ function loadSDK() {
   }
 }
 
-function getEC2Client() {
+function getEC2Client(creds) {
   loadSDK();
   return new EC2Client({
-    region: config.aws.region,
+    region: creds.region || 'us-east-1',
     credentials: {
-      accessKeyId: config.aws.accessKeyId,
-      secretAccessKey: config.aws.secretAccessKey,
+      accessKeyId: creds.accessKeyId,
+      secretAccessKey: creds.secretAccessKey,
     },
   });
 }
 
-function getS3Client() {
+function getS3Client(creds) {
   loadSDK();
   return new S3Client({
-    region: config.aws.region,
+    region: creds.region || 'us-east-1',
     credentials: {
-      accessKeyId: config.aws.accessKeyId,
-      secretAccessKey: config.aws.secretAccessKey,
+      accessKeyId: creds.accessKeyId,
+      secretAccessKey: creds.secretAccessKey,
     },
   });
 }
 
 // ─── Compute Instances ──────────────────────────────
 
-async function getComputeInstances() {
-  if (!isProviderConfigured('aws')) return [];
+async function getComputeInstances(userId) {
+  if (!isUserProviderConfigured(userId, 'aws')) return [];
 
-  const ec2 = getEC2Client();
+  const creds = getUserProviderConfig(userId, 'aws');
+  const ec2 = getEC2Client(creds);
   const response = await ec2.send(new DescribeInstancesCommand({}));
 
   const instances = [];
@@ -65,7 +66,7 @@ async function getComputeInstances() {
         provider: 'aws',
         type: 'EC2',
         instanceType: inst.InstanceType || 'unknown',
-        region: config.aws.region,
+        region: creds.region || 'us-east-1',
         status: (inst.State?.Name || 'unknown').toLowerCase(),
         ip: inst.PrivateIpAddress || inst.PublicIpAddress || '—',
         publicIp: inst.PublicIpAddress || null,
@@ -82,15 +83,16 @@ async function getComputeInstances() {
 
 // ─── Storage Buckets ────────────────────────────────
 
-async function getStorageBuckets() {
-  if (!isProviderConfigured('aws')) return [];
+async function getStorageBuckets(userId) {
+  if (!isUserProviderConfigured(userId, 'aws')) return [];
 
-  const s3 = getS3Client();
+  const creds = getUserProviderConfig(userId, 'aws');
+  const s3 = getS3Client(creds);
   const response = await s3.send(new ListBucketsCommand({}));
 
   const buckets = [];
   for (const bucket of (response.Buckets || [])) {
-    let region = config.aws.region;
+    let region = creds.region || 'us-east-1';
     try {
       const locResp = await s3.send(new GetBucketLocationCommand({ Bucket: bucket.Name }));
       region = locResp.LocationConstraint || 'us-east-1';
@@ -117,10 +119,11 @@ async function getStorageBuckets() {
 
 // ─── Networks (VPCs) ────────────────────────────────
 
-async function getNetworks() {
-  if (!isProviderConfigured('aws')) return [];
+async function getNetworks(userId) {
+  if (!isUserProviderConfigured(userId, 'aws')) return [];
 
-  const ec2 = getEC2Client();
+  const creds = getUserProviderConfig(userId, 'aws');
+  const ec2 = getEC2Client(creds);
 
   const [vpcsResp, subnetsResp, sgsResp] = await Promise.all([
     ec2.send(new DescribeVpcsCommand({})),
@@ -141,7 +144,7 @@ async function getNetworks() {
       cidr: vpc.CidrBlock || '—',
       subnets: vpcSubnets.length,
       securityGroups: vpcSGs.length,
-      region: config.aws.region,
+      region: creds.region || 'us-east-1',
       isDefault: vpc.IsDefault || false,
     };
   });

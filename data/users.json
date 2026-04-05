@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "user_mnl8jvakafpiqt",
+    "name": "Ayush Shahane",
+    "email": "ayushshahane65@gmail.com",
+    "hashedPassword": "$2b$12$O1R4pNfu8GElMmtNLT0YAucr9P0wGxyugvi/4G3WEgnLCjkU5Y5L6",
+    "credentials": {
+      "aws": {
+        "accessKeyId": "",
+        "secretAccessKey": "",
+        "region": "us-east-1"
+      },
+      "azure": {
+        "tenantId": "",
+        "clientId": "",
+        "clientSecret": "",
+        "subscriptionId": ""
+      },
+      "gcp": {
+        "projectId": "",
+        "credentialsPath": ""
+      }
+    },
+    "createdAt": "2026-04-05T04:02:37.484Z"
+  }
+]
